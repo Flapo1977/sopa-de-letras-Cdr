@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta property="og:title" content="Sopa de Letras - Godit">
+  <meta property="og:description" content="Encuentra las palabras y entrégaselas a Jesús">
+  <title>Sopa de Letras - Godit</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500&display=swap');
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #1e3a8a, #3b82f6, #1e40af);
+      color: white;
+      text-align: center;
+      margin: 0;
+      padding: 15px 10px;
+      min-height: 100vh;
+      background-image: url('fondo-azul.png'),
+                        radial-gradient(circle at 30% 20%, rgba(255,255,255,0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 80%, rgba(255,255,255,0.06) 0%, transparent 50%);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+    .header { margin-bottom: 15px; }
+    .logo-container { display: flex; justify-content: center; margin-bottom: 10px; }
+    .godit-logo { width: 200px; max-width: 85%; height: auto; filter: drop-shadow(0 8px 15px rgba(0,0,0,0.4)); }
+    h2, h3 { font-family: 'Poppins', sans-serif; color: #fefce8; text-shadow: 0 3px 10px rgba(0,0,0,0.5); margin: 10px 0; }
+    
+    .grid {
+      display: inline-grid;
+      grid-template-columns: repeat(8, 48px);
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.95);
+      padding: 18px;
+      border-radius: 24px;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6);
+      border: 3px solid #60a5fa;
+      margin: 20px auto;
+    }
+    .cell {
+      width: 48px; height: 48px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; font-weight: bold;
+      background: white; color: #1e3a8a;
+      border-radius: 12px;
+      user-select: none;
+      transition: all 0.15s;
+    }
+    .cell.selected { background: #facc15; color: #1e3a8a; transform: scale(1.08); }
+    .cell.found { background: #4ade80; color: white; }
+
+    .word-list {
+      max-width: 340px;
+      margin: 20px auto;
+      background: rgba(15, 23, 42, 0.88);
+      padding: 16px;
+      border-radius: 18px;
+      border: 2px solid #60a5fa;
+    }
+    .jesus-in-list { 
+      width: 110px; 
+      border-radius: 16px; 
+      margin: 0 auto 12px auto; 
+      display: block; 
+    }
+    
+    .word-list ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .word-list li {
+      font-size: 18px;
+      padding: 8px 0;
+      text-align: left;
+    }
+    .word-list li.found {
+      text-decoration: line-through;
+      color: #4ade80;
+      opacity: 0.85;
+    }
+
+    button {
+      padding: 12px 28px;
+      font-size: 18px;
+      background: linear-gradient(90deg, #3b82f6, #60a5fa);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      margin: 10px 8px;
+      box-shadow: 0 8px 15px rgba(0,0,0,0.3);
+    }
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: repeat(8, 42px); padding: 14px; }
+      .cell { width: 42px; height: 42px; font-size: 21px; }
+      .godit-logo { width: 180px; }
+      .jesus-in-list { width: 95px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo-container">
+      <img src="godit-logo.png" alt="Godit" class="godit-logo">
+    </div>
+    <strong style="font-size: 17px; color: #fcd34d;">ACADEMIA DE DISCÍPULOS DE JESUCRISTO</strong>
+  </div>
+  <h4>ENCUENTRA LAS PALABRAS Y ENTRÉGASELAS A JESÚS</h4>
+  
+  <div class="grid" id="grid"></div>
+
+  <div style="margin: 15px 0;">
+    <button onclick="loadFirstGrid()">SOPA ACTUAL</button>
+    <button onclick="loadNewGrid()">NUEVA SOPA</button>
+  </div>
+
+  <div class="word-list">
+    <img src="jesus-cartoon.png" alt="Jesús Godit" class="jesus-in-list">
+    <strong style="color:#facc15; display: block; text-align: center; margin-bottom: 12px;">
+      Palabras a buscar:
+    </strong>
+    <ul id="wordList"></ul>
+  </div>
+
+  <h2 style="margin-top: 25px; color: #fefce8;">¿Cansado de llevar estas cargas?</h2>
+  <p><strong>JESÚS QUIERE LIBERARTE</strong></p>
+  
+  <button onclick="alert('¡Enlace a tu aplicación! (cámbialo por tu link real)')"
+          style="padding: 16px 40px; font-size: 19px; background: linear-gradient(90deg, #22c55e, #4ade80);">
+    📲 Descargar App Godit
+  </button>
+
+  <script>
+    const grid1 = [
+      ["R","E","N","C","O","R","T","A"],
+      ["E","D","X","B","Q","I","R","N"],
+      ["C","M","E","Y","T","Ñ","I","S"],
+      ["H","U","R","Q","L","A","S","I"],
+      ["A","O","D","I","O","F","T","E"],
+      ["Z","P","Z","W","J","G","E","D"],
+      ["O","E","Z","P","E","O","Z","A"],
+      ["X","S","O","L","E","D","A","D"]
+    ];
+    const words1 = ["RECHAZO", "RENCOR", "TRISTEZA", "ANSIEDAD", "SOLEDAD", "ODIO"];
+
+    const grid2 = [
+      ["M","A","L","D","A","D","X","Q"],
+      ["K","Z","R","O","M","A","U","D"],
+      ["P","E","L","E","A","Y","S","Z"],
+      ["C","O","W","V","R","U","F","E"],
+      ["O","L","L","U","G","R","O","S"],
+      ["U","C","L","R","U","I","X","Z"],
+      ["X","E","D","U","R","E","Z","A"],
+      ["Z","E","R","C","A","O","S","X"]
+    ];
+    const words2 = ["CAOS", "PELEA", "MALDAD", "DUREZA", "ORGULLO", "AMARGURA"];
+
+    let currentGrid = grid1;
+    let currentWords = words1;
+    let selectedCells = [];
+    let foundWords = new Set();
+    let isSelecting = false;
+
+    const gridEl = document.getElementById('grid');
+    const wordListEl = document.getElementById('wordList');
+
+    function createGrid() {
+      gridEl.innerHTML = '';
+      for (let i = 0; i < 8; i++) {
+        for (let j = 0; j < 8; j++) {
+          const cell = document.createElement('div');
+          cell.classList.add('cell');
+          cell.textContent = currentGrid[i][j];
+          cell.dataset.row = i;
+          cell.dataset.col = j;
+          
+          cell.addEventListener('mousedown', startSelection);
+          cell.addEventListener('mouseover', selectCell);
+          cell.addEventListener('mouseup', endSelection);
+          
+          cell.addEventListener('touchstart', handleTouchStart, { passive: false });
+          cell.addEventListener('touchmove', handleTouchMove, { passive: false });
+          cell.addEventListener('touchend', endSelection);
+          
+          gridEl.appendChild(cell);
+        }
+      }
+    }
+
+    function startSelection(e) {
+      isSelecting = true;
+      selectedCells = [e.target];
+      e.target.classList.add('selected');
+    }
+
+    function selectCell(e) {
+      if (!isSelecting) return;
+      const last = selectedCells[selectedCells.length-1];
+      if (Math.abs(last.dataset.row - e.target.dataset.row) <= 1 && 
+          Math.abs(last.dataset.col - e.target.dataset.col) <= 1) {
+        if (!selectedCells.includes(e.target)) {
+          selectedCells.push(e.target);
+          e.target.classList.add('selected');
+        }
+      }
+    }
+
+    function handleTouchStart(e) {
+      e.preventDefault();
+      const touch = e.touches[0];
+      const element = document.elementFromPoint(touch.clientX, touch.clientY);
+      if (element && element.classList.contains('cell')) startSelection({target: element});
+    }
+
+    function handleTouchMove(e) {
+      e.preventDefault();
+      const touch = e.touches[0];
+      const element = document.elementFromPoint(touch.clientX, touch.clientY);
+      if (element && element.classList.contains('cell')) selectCell({target: element});
+    }
+
+    function endSelection() {
+      if (selectedCells.length < 3) {
+        resetSelection();
+        return;
+      }
+      const word = selectedCells.map(c => c.textContent).join('').toUpperCase();
+      const reverse = word.split('').reverse().join('');
+      
+      if (currentWords.includes(word) || currentWords.includes(reverse)) {
+        selectedCells.forEach(cell => cell.classList.add('found'));
+        foundWords.add(word);
+        foundWords.add(reverse);
+        updateWordList();
+      } else {
+        resetSelection();
+      }
+      selectedCells = [];
+      isSelecting = false;
+    }
+
+    function resetSelection() {
+      selectedCells.forEach(cell => cell.classList.remove('selected'));
+      selectedCells = [];
+    }
+
+    function updateWordList() {
+      wordListEl.innerHTML = currentWords.map(word => {
+        const isFound = foundWords.has(word);
+        return `<li class="${isFound ? 'found' : ''}">${word}</li>`;
+      }).join('');
+    }
+
+    function loadFirstGrid() {
+      currentGrid = grid1;
+      currentWords = words1;
+      foundWords.clear();
+      createGrid();
+      updateWordList();
+    }
+
+    function loadNewGrid() {
+      currentGrid = grid2;
+      currentWords = words2;
+      foundWords.clear();
+      createGrid();
+      updateWordList();
+    }
+
+    // Iniciar
+    createGrid();
+    updateWordList();
+  </script>
+</body>
+</html>
